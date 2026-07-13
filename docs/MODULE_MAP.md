@@ -29,28 +29,24 @@ mrlab/
 
 ## 2. 关键模块职责描述
 
-### A. 全局状态中心：[App.tsx](file:///Users/wuhao/Downloads/mrlab/src/App.tsx)
-* **状态提升 (State Lifting)**：将手动编辑的图元列表 `shapes`、图像尺寸 `svgSize` 以及 CV 识别的数据 `analysisData` 提升至全局维护，实现 2D 画布与 3D 渲染层的**实时数字孪生同步**。
-* **物理计算同步**：开启“教学模式”时，由 `App.tsx` 中的 `useEffect` 拦截滑块入射角变化，根据斯涅尔定律计算射线的端点坐标，分发更新至 2D 和 3D 组件。
-* **状态机流转**：维护视图状态（2D / 3D / 分屏）以及模式状态（自动 CV 识别 / 手动几何标注）。
+### A. 全局状态中心：[App.tsx](../src/App.tsx)
+* **状态协调**：管理视图模式切换（2D / 3D / 分屏）以及数据模式（自动识别 / 手动标注）。提升手动编辑的图元列表 `shapes`、图像尺寸 `svgSize` 等状态，实现双侧视图实时数据流分发。
+* **物理模型同步**：当开启“教学模式”时，由 `App.tsx` 里的 `useEffect` 统一调度滑块输入的夹角变化，按照光的折射定律重新计算出折射光线的理论端点，并广播至 2D 和 3D 渲染组件。
 
-### B. 2D 绘图编辑器：[CenterCanvas.tsx](file:///Users/wuhao/Downloads/mrlab/src/components/CenterCanvas.tsx)
-* **渲染底层**：以 SVG 为主要载体，叠加底图照片，并动态绘制各种图元（矩形、半圆、折线、角度环）。
-* **几何变换解算**：监听鼠标的 `onMouseDown`, `onMouseMove` 和 `onMouseUp` 事件，解算图元的移动量、缩放因数及旋转矩阵。
-* **法线正交性约束**：内部维护了“界面-法线”组合组件的移动公式，在转动界面线段时，实时修正法线终点，使其绝对垂直于分界面。
+### B. 2D 绘图编辑器：[CenterCanvas.tsx](../src/components/CenterCanvas.tsx)
+* **画布交互**：以 SVG 渲染上传的照片背景，绘制所有交互图元。
+* **交互编辑操作**：监听鼠标与键盘事件，支持平移、边缘拉伸、旋转等常规图形编辑操作。在转动界面线段时，实时修正法线终点，使其绝对垂直于分界面。
 
-### C. 3D MR 投影器：[ThreeDCanvas.tsx](file:///Users/wuhao/Downloads/mrlab/src/components/ThreeDCanvas.tsx)
-* **坐标转换**：将 2D 空间下的像素或百分比坐标 $(x, y)$ 转换为 3D 世界坐标 $(X, Y, Z)$。
-* **3D 挤压建模 (Extrusion)**：读取 2D 图元顶点，使用 `THREE.ExtrudeGeometry` 将扁平多边形拉伸为具有厚度的三维实体。
-* **光学材质仿真**：使用具有高度物理表现力的材质渲染玻璃，展现反光、折射折返与光线遮蔽。
-* **霓虹后处理 (Bloom)**：通过滤镜让 3D 红色激光线产生逼真的发光特效。
+### C. 3D 投影展示层：[ThreeDCanvas.tsx](../src/components/ThreeDCanvas.tsx)
+* **视口配准**：利用 `getScaledCoord` 比例转换公式，将归一化的 2D 坐标转换为 3D 空间坐标。
+* **三维拉伸重建**：使用 `ExtrudeGeometry` 将 2D 画布的二维多边形拉伸为具有固定渲染厚度的三维实体。
+* **物理材质与光晕模拟**：配置 `meshPhysicalMaterial` 展现玻璃反射和折射效果，利用 Bloom 后处理对激光线段进行高光霓虹滤镜渲染。
 
-### D. 后端 OpenCV 分析器：[main.py](file:///Users/wuhao/Downloads/mrlab/backend/main.py)
-* **分析接口 `/api/analyze`**：接收前端发送的图片二进制流，解构为 NumPy 矩阵。
-* **双通道提取器**：
-  * 通道一（玻璃砖）：边缘检测 -> Hough 拟合 -> 轮廓凸性与角度筛选 -> 获取最佳矩形参数。
-  * 通道二（激光）：HSV 颜色定位 -> Hough 提取线段 -> 根据玻璃质心确定入射方向。
-* **数学几何库**：实现线段求交点（`line_intersection`）和三维折射向量解算（`snells_law_vector`）。
+### D. 后端 OpenCV 分析器：[main.py](../backend/main.py)
+* **API 接口 `/api/analyze`**：接收图片二进制文件，使用 NumPy 进行图像矩阵解算。
+* **矩形玻璃砖轮廓定位**：边缘检测 -> Hough 拟合 -> 凸性与直角约束过滤 -> 拟合矩形参数。
+* **激光特征线段定位**：红光 HSV 阈值掩膜 -> HoughLinesP 过滤拟合，确定激光的入射起止点。
+* **数学解算**：实现几何直线相交（`line_intersection`）和折射方向向量解算（`snells_law_vector`）。
 
 ---
 
