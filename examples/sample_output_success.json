@@ -1,0 +1,33 @@
+{
+  "status": "success",
+  "data": {
+    "shape_type": "Rectangle",
+    "shape_data": {
+      "type": "rectangle",
+      "cx": 0.52,
+      "cy": 0.48,
+      "width": 0.35,
+      "height": 0.20,
+      "rotation": -5.5,
+      "angle": -5.5
+    },
+    "vertex_count": 4,
+    "vertices": [
+      {"x": 0.35, "y": 0.38},
+      {"x": 0.69, "y": 0.35},
+      {"x": 0.67, "y": 0.58},
+      {"x": 0.33, "y": 0.61}
+    ],
+    "refractive_index": 1.5,
+    "incident_angle": 45.2,
+    "refracted_angle": 28.1,
+    "incident_ray": [
+      {"x": 0.20, "y": 0.15},
+      {"x": 0.48, "y": 0.37}
+    ],
+    "refracted_ray": [
+      {"x": 0.48, "y": 0.37},
+      {"x": 0.55, "y": 0.55}
+    ]
+  }
+}

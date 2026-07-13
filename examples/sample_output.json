@@ -1,0 +1,14 @@
+{
+  "status": "success",
+  "data": {
+    "shape_type": "Unknown",
+    "shape_data": null,
+    "vertex_count": 0,
+    "vertices": [],
+    "refractive_index": 1.5,
+    "incident_angle": 0.0,
+    "refracted_angle": null,
+    "incident_ray": null,
+    "refracted_ray": null
+  }
+}

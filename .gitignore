@@ -17,3 +17,13 @@ env/
 .env/
 backend/venv/
 backend/__pycache__/
+
+# 忽略本地临时笔记与截图
+*.pages
+*.pdf
+*.png
+!examples/run_screenshot.png # 排除样例截图
+
+# 忽略大体积原始视频与旧原型备份
+前期的项目基础/
+
